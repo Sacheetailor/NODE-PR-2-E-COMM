@@ -1,19 +1,17 @@
 import mongoose from "mongoose";
 
-const db = async () => {
+const connectDB = async () => {
+  try {
+    const mongoURI =
+      process.env.MONGO_URI ||
+      "mongodb://127.0.0.1:27017/ajio";
 
-    try {
-
-        await mongoose.connect(process.env.MONGODB_URI);
-
-        console.log("Database Connected Successfully");
-
-    } catch (error) {
-
-        console.log("Database Error :", error.message);
-
-    }
-
+    await mongoose.connect(mongoURI);
+    console.log("MongoDB Connected");
+  } catch (error) {
+    console.error("Database Error:", error.message);
+    throw error;
+  }
 };
 
-export default db();
+export default connectDB;

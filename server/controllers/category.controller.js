@@ -1,144 +1,93 @@
-import Category from "../models/category.model.js";
+import Category from "../models/Category.model.js";
 
-// Create Category
-export const createCategory = async (req, res) => {
-    try {
+export const addCategory = async (req, res) => {
+  try {
+    const name = String(req.body.name || "").trim();
 
-        let { name } = req.body;
-
-        if (!name) {
-            return res.status(400).json({
-                message: "Category Name is Required"
-            });
-        }
-
-        name = name.trim().toLowerCase();
-
-        const categoryExists = await Category.findOne({ name });
-
-        if (categoryExists) {
-            return res.status(409).json({
-                message: "Category Already Exists"
-            });
-        }
-
-        const newCategory = new Category({
-            name
-        });
-
-        await newCategory.save();
-
-        return res.status(201).json({
-            success: true,
-            message: "Category Created Successfully",
-            category: newCategory
-        });
-
-    } catch (error) {
-
-        return res.status(500).json({
-            success: false,
-            message: error.message
-        });
-
+    if (!name) {
+      return res.status(400).json({ message: "Category Name Required" });
     }
+
+    const exists = await Category.findOne({ name });
+
+    if (exists) {
+      return res.status(400).json({ message: "Category Already Exists" });
+    }
+
+    const category = await Category.create({
+      name,
+      image: req.file?.filename || "",
+    });
+
+    res.status(201).json({
+      message: "Category Added Successfully",
+      category,
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
 };
 
-
-// Get All Categories
-export const getAllCategory = async (req, res) => {
-    try {
-
-        const categoryList = await Category.find({});
-
-        if (categoryList.length === 0) {
-            return res.status(200).json({
-                message: "No Categories Found",
-                categories: []
-            });
-        }
-
-        return res.status(200).json({
-            totalCategory: categoryList.length,
-            categories: categoryList
-        });
-
-    } catch (error) {
-
-        return res.status(500).json({
-            success: false,
-            message: error.message
-        });
-
-    }
+export const getCategories = async (req, res) => {
+  try {
+    const categories = await Category.find().sort({ createdAt: -1 });
+    res.json(categories);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
 };
 
+export const getCategory = async (req, res) => {
+  try {
+    const category = await Category.findById(req.params.id);
 
-// Update Category
+    if (!category) {
+      return res.status(404).json({ message: "Category Not Found" });
+    }
+
+    res.json(category);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 export const updateCategory = async (req, res) => {
-    try {
+  try {
+    const category = await Category.findById(req.params.id);
 
-        const { id } = req.params;
-        let { name } = req.body;
-
-        const category = await Category.findById(id);
-
-        if (!category) {
-            return res.status(404).json({
-                message: "Category Not Found"
-            });
-        }
-
-        if (name) {
-            category.name = name.trim().toLowerCase();
-        }
-
-        await category.save();
-
-        return res.status(200).json({
-            success: true,
-            message: "Category Updated Successfully",
-            category
-        });
-
-    } catch (error) {
-
-        return res.status(500).json({
-            success: false,
-            message: error.message
-        });
-
+    if (!category) {
+      return res.status(404).json({ message: "Category Not Found" });
     }
+
+    if (req.body.name !== undefined) {
+      category.name = String(req.body.name).trim();
+    }
+
+    if (req.file) {
+      category.image = req.file.filename;
+    }
+
+    await category.save();
+
+    res.json({
+      message: "Category Updated Successfully",
+      category,
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
 };
 
-
-// Delete Category
 export const deleteCategory = async (req, res) => {
-    try {
+  try {
+    const category = await Category.findByIdAndDelete(req.params.id);
 
-        const { id } = req.params;
-
-        const category = await Category.findById(id);
-
-        if (!category) {
-            return res.status(404).json({
-                message: "Category Not Found"
-            });
-        }
-
-        await category.deleteOne();
-
-        return res.status(200).json({
-            success: true,
-            message: "Category Removed Successfully"
-        });
-
-    } catch (error) {
-
-        return res.status(500).json({
-            success: false,
-            message: error.message
-        });
-
+    if (!category) {
+      return res.status(404).json({ message: "Category Not Found" });
     }
+
+    res.json({ message: "Category Deleted Successfully" });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
 };

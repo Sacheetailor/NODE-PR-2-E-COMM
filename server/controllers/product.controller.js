@@ -1,180 +1,190 @@
-import Product from "../models/product.model.js";
+import mongoose from "mongoose";
+import Product from "../models/Product.model.js";
+import Category from "../models/Category.model.js";
 
-// Create Product
 export const createProduct = async (req, res) => {
-    try {
+  try {
+    const { name, price, description = "", stock = 0, category } = req.body;
 
-        let {
-            name,
-            price,
-            description,
-            image,
-            category,
-            rating = 0
-        } = req.body;
-
-        if (!name || !price || !description || !image || !category) {
-            return res.status(400).json({
-                message: "Please Fill All Required Fields"
-            });
-        }
-
-        const newProduct = new Product({
-            name: name.trim(),
-            price,
-            description: description.trim(),
-            image,
-            category,
-            rating
-        });
-
-        await newProduct.save();
-
-        return res.status(201).json({
-            success: true,
-            message: "Product Created Successfully",
-            product: newProduct
-        });
-
-    } catch (error) {
-
-        return res.status(500).json({
-            success: false,
-            message: error.message
-        });
-
+    if (!name || price === undefined || !category) {
+      return res.status(400).json({
+        success: false,
+        message: "Name, price and category are required",
+      });
     }
+
+    if (!mongoose.isValidObjectId(category)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Category ID",
+      });
+    }
+
+    const categoryDoc = await Category.findById(category);
+
+    if (!categoryDoc) {
+      return res.status(404).json({
+        success: false,
+        message: "Category Not Found",
+      });
+    }
+
+    const product = await Product.create({
+      name: name.trim(),
+      price: Number(price),
+      description,
+      stock: Number(stock),
+      category,
+      image: req.file?.filename || "",
+    });
+
+    res.status(201).json({
+      success: true,
+      message: "Product Added Successfully",
+      product,
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
 };
 
+export const getProducts = async (req, res) => {
+  try {
+    const products = await Product.find()
+      .populate("category")
+      .sort({ createdAt: -1 });
 
-// Get All Products
-export const getAllProducts = async (req, res) => {
-    try {
-
-        const productList = await Product.find({})
-            .populate("category");
-
-        if (productList.length === 0) {
-            return res.status(200).json({
-                message: "No Products Available",
-                products: []
-            });
-        }
-
-        return res.status(200).json({
-            totalProducts: productList.length,
-            products: productList
-        });
-
-    } catch (error) {
-
-        return res.status(500).json({
-            success: false,
-            message: error.message
-        });
-
-    }
+    res.json({
+      success: true,
+      total: products.length,
+      products,
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
 };
 
-
-// Get Product By Id
-export const getProductById = async (req, res) => {
-    try {
-
-        const { id } = req.params;
-
-        const product = await Product.findById(id)
-            .populate("category");
-
-        if (!product) {
-            return res.status(404).json({
-                message: "Product Not Found"
-            });
-        }
-
-        return res.status(200).json({
-            success: true,
-            product
-        });
-
-    } catch (error) {
-
-        return res.status(500).json({
-            success: false,
-            message: error.message
-        });
-
+export const getSingleProduct = async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Product ID",
+      });
     }
+
+    const product = await Product.findById(req.params.id).populate("category");
+
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: "Product Not Found",
+      });
+    }
+
+    res.json({ success: true, product });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
 };
 
-
-// Update Product
 export const updateProduct = async (req, res) => {
-    try {
+  try {
+    const product = await Product.findById(req.params.id);
 
-        const { id } = req.params;
-
-        const product = await Product.findById(id);
-
-        if (!product) {
-            return res.status(404).json({
-                message: "Product Not Found"
-            });
-        }
-
-        product.name = req.body.name || product.name;
-        product.price = req.body.price || product.price;
-        product.description = req.body.description || product.description;
-        product.image = req.body.image || product.image;
-        product.category = req.body.category || product.category;
-        product.rating = req.body.rating ?? product.rating;
-
-        await product.save();
-
-        return res.status(200).json({
-            success: true,
-            message: "Product Updated Successfully",
-            product
-        });
-
-    } catch (error) {
-
-        return res.status(500).json({
-            success: false,
-            message: error.message
-        });
-
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: "Product Not Found",
+      });
     }
+
+    const { name, price, description, stock, category } = req.body;
+
+    if (category !== undefined) {
+      if (!mongoose.isValidObjectId(category)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid Category ID",
+        });
+      }
+      const categoryDoc = await Category.findById(category);
+      if (!categoryDoc) {
+        return res.status(404).json({
+          success: false,
+          message: "Category Not Found",
+        });
+      }
+      product.category = category;
+    }
+
+    if (name !== undefined) product.name = name;
+    if (price !== undefined) product.price = Number(price);
+    if (description !== undefined) product.description = description;
+    if (stock !== undefined) product.stock = Number(stock);
+    if (req.file) product.image = req.file.filename;
+
+    await product.save();
+
+    res.json({
+      success: true,
+      message: "Product Updated Successfully",
+      product,
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
 };
 
-
-// Delete Product
 export const deleteProduct = async (req, res) => {
-    try {
+  try {
+    const product = await Product.findByIdAndDelete(req.params.id);
 
-        const { id } = req.params;
-
-        const product = await Product.findById(id);
-
-        if (!product) {
-            return res.status(404).json({
-                message: "Product Not Found"
-            });
-        }
-
-        await product.deleteOne();
-
-        return res.status(200).json({
-            success: true,
-            message: "Product Removed Successfully"
-        });
-
-    } catch (error) {
-
-        return res.status(500).json({
-            success: false,
-            message: error.message
-        });
-
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: "Product Not Found",
+      });
     }
+
+    res.json({
+      success: true,
+      message: "Product Deleted Successfully",
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const searchProduct = async (req, res) => {
+  try {
+    const keyword = String(req.query.keyword || "").trim();
+
+    const products = await Product.find({
+      name: { $regex: keyword, $options: "i" },
+    }).populate("category");
+
+    res.json({ success: true, total: products.length, products });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const filterProduct = async (req, res) => {
+  try {
+    const { category } = req.params;
+
+    if (!mongoose.isValidObjectId(category)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Category ID",
+      });
+    }
+
+    const products = await Product.find({ category }).populate("category");
+
+    res.json({ success: true, total: products.length, products });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
 };
