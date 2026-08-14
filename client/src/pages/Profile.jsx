@@ -1,191 +1,75 @@
-import React, { useEffect, useState } from "react";
-import axiosInstance from "../api/axiosInstance";
-import Header from "../components/Header";
-import { FaUserCircle, FaUser, FaEnvelope, FaUserTag } from "react-icons/fa";
+import { useEffect, useState } from "react";
+import axiosInstance from "../services/axios.jsx";
+import Navbar from "../components/Navbar";
+import "./Profile.css";
 
 const Profile = () => {
+  const [formData, setFormData] = useState({
+    name: "", email: "", phone: "", address: "",
+  });
 
-    const [user, setUser] = useState({});
-
-    const fetchProfile = async () => {
-
-        try {
-
-            const id = localStorage.getItem("userId");
-
-            const response = await axiosInstance.get(`/user/profile/${id}`);
-
-            setUser(response.data);
-
-        } catch (error) {
-
-            console.log(error);
-
-            alert(error.response?.data?.message);
-
-        }
-
+  useEffect(() => {
+    const getProfile = async () => {
+      try {
+        const { data } = await axiosInstance.get("/user/profile");
+        const user = data.user || data;
+        setFormData({
+          name: user.name || "",
+          email: user.email || "",
+          phone: user.phone || "",
+          address: user.address || "",
+        });
+      } catch (error) {
+        console.error(error);
+      }
     };
+    getProfile();
+  }, []);
 
-    useEffect(() => {
+  const handleChange = (e) =>
+    setFormData({ ...formData, [e.target.name]: e.target.value });
 
-        fetchProfile();
+  const updateProfile = async (e) => {
+    e.preventDefault();
 
-    }, []);
+    try {
+      const { data } = await axiosInstance.put("/user/profile", {
+        name: formData.name,
+        phone: formData.phone,
+        address: formData.address,
+      });
 
-    return (
+      localStorage.setItem("user", JSON.stringify(data.user));
+      alert(data.message);
+    } catch (error) {
+      alert(error.response?.data?.message || "Profile Update Failed");
+    }
+  };
 
-        <>
+  const logout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.href = "/login";
+  };
 
-            <Header />
+  return (
+    <>
+      <Navbar />
+      <div className="profile-page">
+        <form className="profile-form" onSubmit={updateProfile}>
+          <h1>My Profile</h1>
 
-            <div
-                className="container d-flex justify-content-center align-items-center"
-                style={{ minHeight: "85vh" }}
-            >
+          <input name="name" placeholder="Name" value={formData.name} onChange={handleChange} required />
+          <input type="email" value={formData.email} disabled />
+          <input name="phone" placeholder="Phone Number" value={formData.phone} onChange={handleChange} />
+          <textarea name="address" placeholder="Address" value={formData.address} onChange={handleChange} />
 
-                <div className="col-lg-5 col-md-6">
-
-                    <div
-                        className="card border-0"
-                        style={{
-                            borderRadius: "18px",
-                            boxShadow: "0 10px 30px rgba(0,0,0,.08)"
-                        }}
-                    >
-
-                        <div
-                            className="card-body p-5"
-                        >
-
-                            <div className="text-center mb-4">
-
-                                <div
-                                    className="mx-auto mb-3 d-flex align-items-center justify-content-center"
-                                    style={{
-                                        width: "90px",
-                                        height: "90px",
-                                        borderRadius: "50%",
-                                        background: "#EAF3FF"
-                                    }}
-                                >
-
-                                    <FaUserCircle
-                                        size={70}
-                                        color="#2874F0"
-                                    />
-
-                                </div>
-
-                                <h2
-                                    className="fw-bold mb-1"
-                                    style={{ color: "#2874F0" }}
-                                >
-                                    My Profile
-                                </h2>
-
-                                <p className="text-muted">
-                                    Your Account Information
-                                </p>
-
-                            </div>
-
-                            <div
-                                className="border rounded-3 p-3 mb-3"
-                            >
-
-                                <div className="d-flex align-items-center">
-
-                                    <FaUser
-                                        color="#2874F0"
-                                        size={20}
-                                        className="me-3"
-                                    />
-
-                                    <div>
-
-                                        <small className="text-muted">
-                                            Full Name
-                                        </small>
-
-                                        <h6 className="mb-0 fw-bold">
-                                            {user.name}
-                                        </h6>
-
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                            <div
-                                className="border rounded-3 p-3 mb-3"
-                            >
-
-                                <div className="d-flex align-items-center">
-
-                                    <FaEnvelope
-                                        color="#2874F0"
-                                        size={20}
-                                        className="me-3"
-                                    />
-
-                                    <div>
-
-                                        <small className="text-muted">
-                                            Email Address
-                                        </small>
-
-                                        <h6 className="mb-0 fw-bold">
-                                            {user.email}
-                                        </h6>
-
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                            <div
-                                className="border rounded-3 p-3"
-                            >
-
-                                <div className="d-flex align-items-center">
-
-                                    <FaUserTag
-                                        color="#2874F0"
-                                        size={20}
-                                        className="me-3"
-                                    />
-
-                                    <div>
-
-                                        <small className="text-muted">
-                                            Role
-                                        </small>
-
-                                        <h6 className="mb-0 fw-bold text-capitalize">
-                                            {user.role}
-                                        </h6>
-
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </>
-
-    );
-
+          <button type="submit">Update Profile</button>
+          <button type="button" className="logout-btn" onClick={logout}>Logout</button>
+        </form>
+      </div>
+    </>
+  );
 };
 
 export default Profile;

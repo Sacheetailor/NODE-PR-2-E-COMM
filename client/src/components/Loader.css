@@ -1,0 +1,50 @@
+.loader-container{
+    width:100%;
+    min-height:60vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+}
+
+.loader{
+    width:70px;
+    height:70px;
+    border:7px solid #e5e5e5;
+    border-top:7px solid #2c4152;
+    border-radius:50%;
+    animation:spin .8s linear infinite;
+}
+
+.loader-container h2{
+    margin-top:20px;
+    color:#2c4152;
+    font-size:22px;
+    font-weight:600;
+}
+
+@keyframes spin{
+
+    0%{
+        transform:rotate(0deg);
+    }
+
+    100%{
+        transform:rotate(360deg);
+    }
+
+}
+
+@media(max-width:576px){
+
+.loader{
+    width:55px;
+    height:55px;
+    border-width:6px;
+}
+
+.loader-container h2{
+    font-size:18px;
+}
+
+}

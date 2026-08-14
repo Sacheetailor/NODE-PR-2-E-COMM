@@ -1,0 +1,222 @@
+/* ===========================
+        SEARCH PAGE
+=========================== */
+
+.search-page{
+
+    width:90%;
+
+    margin:40px auto;
+
+}
+
+.search-page h1{
+
+    text-align:center;
+
+    font-size:38px;
+
+    color:#2c4152;
+
+    margin-bottom:35px;
+
+}
+
+/* ===========================
+        SEARCH INPUT
+=========================== */
+
+.search-input{
+
+    width:100%;
+
+    max-width:650px;
+
+    display:block;
+
+    margin:0 auto 40px;
+
+    padding:16px 20px;
+
+    border:1px solid #ddd;
+
+    border-radius:50px;
+
+    outline:none;
+
+    font-size:16px;
+
+    transition:.3s;
+
+}
+
+.search-input:focus{
+
+    border-color:#2c4152;
+
+    box-shadow:0 0 10px rgba(44,65,82,.15);
+
+}
+
+/* ===========================
+      SEARCH RESULT
+=========================== */
+
+.search-result{
+
+    width:100%;
+
+}
+
+.products-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+
+    gap:30px;
+
+}
+
+/* ===========================
+      NO PRODUCTS
+=========================== */
+
+.no-products{
+
+    background:#fff;
+
+    text-align:center;
+
+    padding:80px 20px;
+
+    border-radius:10px;
+
+    box-shadow:0 5px 15px rgba(0,0,0,.08);
+
+}
+
+.no-products h2{
+
+    color:#2c4152;
+
+    margin-bottom:15px;
+
+}
+
+.no-products p{
+
+    color:#666;
+
+}
+/* ===========================
+        TABLET
+=========================== */
+
+@media(max-width:992px){
+
+    .search-page{
+
+        width:95%;
+
+    }
+
+    .products-grid{
+
+        grid-template-columns:repeat(2,1fr);
+
+        gap:25px;
+
+    }
+
+}
+
+/* ===========================
+        MOBILE
+=========================== */
+
+@media(max-width:768px){
+
+    .search-page h1{
+
+        font-size:30px;
+
+    }
+
+    .search-input{
+
+        max-width:100%;
+
+        padding:14px 18px;
+
+        font-size:15px;
+
+        margin-bottom:30px;
+
+    }
+
+    .products-grid{
+
+        grid-template-columns:1fr;
+
+        gap:20px;
+
+    }
+
+    .no-products{
+
+        padding:60px 20px;
+
+    }
+
+}
+
+/* ===========================
+      SMALL MOBILE
+=========================== */
+
+@media(max-width:480px){
+
+    .search-page{
+
+        width:95%;
+
+        margin:25px auto;
+
+    }
+
+    .search-page h1{
+
+        font-size:26px;
+
+    }
+
+    .search-input{
+
+        padding:12px 16px;
+
+        font-size:14px;
+
+        border-radius:40px;
+
+    }
+
+    .no-products{
+
+        padding:50px 15px;
+
+    }
+
+    .no-products h2{
+
+        font-size:22px;
+
+    }
+
+    .no-products p{
+
+        font-size:14px;
+
+    }
+
+}

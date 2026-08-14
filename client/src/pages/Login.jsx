@@ -1,179 +1,180 @@
-import React, { useContext, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import axiosInstance from "../api/axiosInstance";
-import UserContext from "../context/user/UserContext";
-import loginImage from "../assets/login.png";
+import { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+
+import axiosInstance from "../services/axios.jsx";
+
+import "./Login.css";
 
 const Login = () => {
 
-    const navigate = useNavigate();
+  const navigate = useNavigate();
 
-    const { setIsLogin, setUser } = useContext(UserContext);
+  const [loading, setLoading] = useState(false);
 
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
+  const [formData, setFormData] = useState({
 
-    const handleSubmit = async (e) => {
+    email: "",
 
-        e.preventDefault();
+    password: "",
 
-        try {
+  });
 
-            const response = await axiosInstance.post("/user/login", {
-                email,
-                password
-            });
+  const handleChange = (e) => {
 
-            localStorage.setItem("token", response.data.token);
-            localStorage.setItem("userId", response.data.userId);
+    setFormData({
 
-            setIsLogin(true);
+      ...formData,
 
-            setUser({
-                id: response.data.userId,
-                name: response.data.name,
-                role: response.data.role
-            });
+      [e.target.name]: e.target.value,
 
-            alert(response.data.message);
+    });
 
-            if (response.data.role === "admin") {
+  };
 
-                navigate("/dashboard");
+  const handleLogin = async (e) => {
 
-            } else {
+    e.preventDefault();
 
-                navigate("/");
+    setLoading(true);
 
-            }
+    try {
 
-        } catch (error) {
+      const { data } = await axiosInstance.post(
 
-            alert(error.response?.data?.message || "Login Failed");
+        "/user/login",
 
-        }
+        formData
 
-    };
+      );
 
-    return (
+      localStorage.setItem(
 
-        <div
-            className="container-fluid d-flex justify-content-center align-items-center"
-            style={{
-                minHeight: "100vh",
-                background: "#f1f3f6"
-            }}
+        "token",
+
+        data.token
+
+      );
+
+      localStorage.setItem(
+
+        "user",
+
+        JSON.stringify(data.user)
+
+      );
+
+      alert(
+
+        data.message
+
+      );
+
+      navigate("/");
+
+    } catch (error) {
+
+      alert(
+
+        error.response?.data?.message ||
+
+        "Login Failed"
+
+      );
+
+    } finally {
+
+      setLoading(false);
+
+    }
+
+  };
+
+  return (
+
+    <div className="login-page">
+
+      <form
+
+        className="login-form"
+
+        onSubmit={handleLogin}
+
+      >
+
+        <h1>
+
+          Login
+
+        </h1>
+
+        <input
+
+          type="email"
+
+          name="email"
+
+          placeholder="Email"
+
+          value={formData.email}
+
+          onChange={handleChange}
+
+          required
+
+        />
+
+        <input
+
+          type="password"
+
+          name="password"
+
+          placeholder="Password"
+
+          value={formData.password}
+
+          onChange={handleChange}
+
+          required
+
+        />
+                <button
+
+          type="submit"
+
+          disabled={loading}
+
         >
 
-            <div
-                className="row bg-white shadow"
-                style={{
-                    width: "850px",
-                    minHeight: "520px"
-                }}
-            >
+          {
 
-                <div
-                    className="col-md-4 text-white p-5 d-flex flex-column justify-content-between"
-                    style={{
-                        background: "#2874f0"
-                    }}
-                >
+            loading
 
-                    <div>
+              ? "Logging In..."
 
-                        <h2 className="fw-bold">
-                            Login
-                        </h2>
+              : "Login"
 
-                        <p className="mt-4 fs-5">
-                            Get access to your Orders,
-                            <br />
-                            Wishlist and
-                            Recommendations
-                        </p>
+          }
 
-                    </div>
+        </button>
 
-                    <img
-                        src={loginImage}
-                        alt="login"
-                        className="img-fluid"
-                    />
+        <p>
 
-                </div>
+          Don't have an account?
 
-                <div className="col-md-8 p-5">
+          <Link to="/register">
 
-                    <form onSubmit={handleSubmit}>
+            Register
 
-                        <div className="mb-4">
+          </Link>
 
-                            <input
-                                type="email"
-                                className="form-control border-0 border-bottom rounded-0"
-                                placeholder="Enter Email"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                required
-                            />
+        </p>
 
-                        </div>
+      </form>
 
-                        <div className="mb-4">
+    </div>
 
-                            <input
-                                type="password"
-                                className="form-control border-0 border-bottom rounded-0"
-                                placeholder="Enter Password"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                required
-                            />
-
-                        </div>
-
-                        <p
-                            style={{
-                                fontSize: "13px",
-                                color: "#878787"
-                            }}
-                        >
-                            By continuing, you agree to Flipkart's
-                            Terms of Use and Privacy Policy.
-                        </p>
-
-                        <button
-                            type="submit"
-                            className="btn w-100 text-white mt-3"
-                            style={{
-                                background: "#fb641b",
-                                height: "48px"
-                            }}
-                        >
-                            Login
-                        </button>
-
-                    </form>
-
-                    <div className="text-center mt-5">
-
-                        <Link
-                            to="/register"
-                            className="text-decoration-none fw-bold"
-                        >
-                            New to Flipkart? Create an account
-                        </Link>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    );
+  );
 
 };
 

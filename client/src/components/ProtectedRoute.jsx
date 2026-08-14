@@ -1,17 +1,8 @@
-import React from "react";
 import { Navigate } from "react-router-dom";
 
 const ProtectedRoute = ({ children }) => {
-
-    const isAuthenticated = localStorage.getItem("token");
-
-    if (!isAuthenticated) {
-
-        return <Navigate to="/login" />;
-
-    }
-
-    return children;
+  const token = localStorage.getItem("token");
+  return token ? children : <Navigate to="/login" replace />;
 };
 
 export default ProtectedRoute;

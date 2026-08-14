@@ -1,0 +1,66 @@
+.dashboard-page{
+    display:flex;
+    background:#f5f5f5;
+    min-height:100vh;
+}
+
+.dashboard-content{
+    flex:1;
+    margin-left:260px;
+    padding:40px;
+}
+
+.dashboard-content h1{
+    margin-bottom:30px;
+    color:#222;
+}
+
+.dashboard-cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+}
+
+.dashboard-card{
+    background:#fff;
+    border-radius:10px;
+    padding:25px;
+    box-shadow:0 5px 15px rgba(0,0,0,.08);
+    transition:.3s;
+}
+
+.dashboard-card:hover{
+    transform:translateY(-5px);
+}
+
+.dashboard-card h3{
+    color:#777;
+    margin-bottom:12px;
+}
+
+.dashboard-card h2{
+    color:#2c4152;
+    font-size:32px;
+}
+
+.revenue{
+    background:#2c4152;
+}
+
+.revenue h3,
+.revenue h2{
+    color:#fff;
+}
+
+@media(max-width:768px){
+
+.dashboard-page{
+    flex-direction:column;
+}
+
+.dashboard-content{
+    margin-left:0;
+    padding:20px;
+}
+
+}

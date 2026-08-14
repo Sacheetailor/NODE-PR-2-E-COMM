@@ -1,0 +1,65 @@
+.profile-page {
+  min-height: 80vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 20px;
+  background: #f5f5f5;
+}
+
+.profile-form {
+  width: 100%;
+  max-width: 500px;
+  background: #fff;
+  padding: 35px;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0,0,0,.08);
+}
+
+.profile-form h1 {
+  text-align: center;
+  color: #2c4152;
+  margin-bottom: 25px;
+}
+
+.profile-form input,
+.profile-form textarea {
+  width: 100%;
+  padding: 14px;
+  margin-bottom: 15px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  outline: none;
+}
+
+.profile-form textarea {
+  height: 100px;
+  resize: none;
+}
+
+.profile-form button {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 6px;
+  background: #2c4152;
+  color: white;
+  cursor: pointer;
+  margin-top: 5px;
+}
+
+.profile-form button:hover {
+  background: #000;
+}
+
+.profile-form .logout-btn {
+  background: #dc3545;
+}
+
+@media(max-width:480px) {
+
+  .profile-form {
+    padding: 25px 20px;
+  }
+
+}

@@ -4,20 +4,11 @@ import { BrowserRouter } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import App from "./App";
-import UserContextProvider from "./context/user/UserContextProvider";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-
     <BrowserRouter>
-
-      <UserContextProvider>
-
-        <App />
-
-      </UserContextProvider>
-
+      <App />
     </BrowserRouter>
-
   </StrictMode>
 );

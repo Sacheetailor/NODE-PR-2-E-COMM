@@ -1,108 +1,46 @@
-import React from "react";
 import { Routes, Route } from "react-router-dom";
+
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import Search from "./pages/Search";
 import Profile from "./pages/Profile";
-import Dashboard from "./pages/Dashboard";
-import AddProduct from "./pages/AddProduct";
-import ViewProducts from "./pages/ViewProducts";
-import EditProduct from "./pages/EditProduct";
-import SingleProduct from "./pages/SingleProduct";
+import Orders from "./pages/Orders";
+import Checkout from "./pages/Checkout";
+import ProductDetails from "./pages/ProductDetails";
 import Cart from "./pages/Cart";
-import AddCategory from "./pages/AddCategory";
-import ViewCategory from "./pages/ViewCategory";
+import Wishlist from "./pages/Wishlist";
+import Category from "./pages/Category";
+import AdminOrders from "./pages/AdminOrders";
+
+import Products from "./routes/Products";
+import Dashboard from "./routes/Dashboard";
+
 import ProtectedRoute from "./components/ProtectedRoute";
+import AdminRoute from "./components/AdminRoute";
 
-const App = () => {
-  return (
-    <Routes>
+const App = () => (
+  <Routes>
+    <Route path="/" element={<Home />} />
+    <Route path="/products" element={<Home />} />
+    <Route path="/login" element={<Login />} />
+    <Route path="/register" element={<Register />} />
+    <Route path="/search" element={<Search />} />
+    <Route path="/product/:id" element={<ProductDetails />} />
 
-      {/* User Routes */}
+    <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+    <Route path="/cart" element={<ProtectedRoute><Cart /></ProtectedRoute>} />
+    <Route path="/wishlist" element={<ProtectedRoute><Wishlist /></ProtectedRoute>} />
+    <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
+    <Route path="/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
 
-      <Route path="/" element={<Home />} />
+    <Route path="/admin" element={<AdminRoute><Dashboard /></AdminRoute>} />
+    <Route path="/admin/products" element={<AdminRoute><Products /></AdminRoute>} />
+    <Route path="/admin/category" element={<AdminRoute><Category /></AdminRoute>} />
+    <Route path="/admin/orders" element={<AdminRoute><AdminOrders /></AdminRoute>} />
 
-      <Route path="/login" element={<Login />} />
-
-      <Route path="/register" element={<Register />} />
-
-      <Route
-        path="/profile"
-        element={
-          <ProtectedRoute>
-            <Profile />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route path="/product/:id" element={<SingleProduct />} />
-
-      <Route
-        path="/cart"
-        element={
-          <ProtectedRoute>
-            <Cart />
-          </ProtectedRoute>
-        }
-      />
-
-      {/* Admin Routes */}
-
-      <Route
-        path="/dashboard"
-        element={
-          <ProtectedRoute>
-            <Dashboard />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/add-product"
-        element={
-          <ProtectedRoute>
-            <AddProduct />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/view-products"
-        element={
-          <ProtectedRoute>
-            <ViewProducts />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/edit-product/:id"
-        element={
-          <ProtectedRoute>
-            <EditProduct />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/add-category"
-        element={<ProtectedRoute>
-          <AddCategory />
-        </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/view-category"
-        element={
-          <ProtectedRoute>
-            <ViewCategory />
-          </ProtectedRoute>
-        }
-      />
-
-    </Routes>
-  );
-};
+    <Route path="*" element={<Home />} />
+  </Routes>
+);
 
 export default App;

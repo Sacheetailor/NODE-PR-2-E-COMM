@@ -1,0 +1,57 @@
+.admin-orders-page {
+  display: flex;
+  min-height: 100vh;
+  background: #f5f5f5;
+}
+
+.admin-orders-content {
+  flex: 1;
+  padding: 30px;
+}
+
+.admin-orders-content h1 {
+  color: #2c4152;
+  margin-bottom: 30px;
+}
+
+.admin-order-list {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(300px, 1fr)
+  );
+  gap: 20px;
+}
+
+.admin-order-card {
+  background: white;
+  padding: 25px;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0,0,0,.08);
+}
+
+.admin-order-card h3 {
+  color: #2c4152;
+  margin-bottom: 15px;
+}
+
+.admin-order-card p {
+  margin: 8px 0;
+  color: #666;
+}
+
+.admin-order-card select {
+  width: 100%;
+  padding: 12px;
+  margin-top: 15px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+}
+
+@media(max-width:768px) {
+
+  .admin-orders-content {
+    padding: 20px;
+  }
+
+}
